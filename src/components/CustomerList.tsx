@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Search, UserPlus } from 'lucide-react';
+import { Search, UserPlus, Eye } from 'lucide-react';
 import { Customer } from '@/lib/db';
 
 interface CustomerListProps {
@@ -61,6 +62,7 @@ const CustomerList: React.FC<CustomerListProps> = ({ customers, onAddCustomer, o
                 <TableHead>رقم الهاتف</TableHead>
                 <TableHead>العنوان</TableHead>
                 <TableHead>تاريخ الإضافة</TableHead>
+                <TableHead>الإجراءات</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -72,6 +74,14 @@ const CustomerList: React.FC<CustomerListProps> = ({ customers, onAddCustomer, o
                   <TableCell>{customer.address}</TableCell>
                   <TableCell>
                     {customer.createdAt.toLocaleDateString('ar-SA')}
+                  </TableCell>
+                  <TableCell>
+                    <Link to={`/customers/${customer.id}`}>
+                      <Button variant="outline" size="sm">
+                        <Eye className="h-4 w-4 ml-2" />
+                        التفاصيل
+                      </Button>
+                    </Link>
                   </TableCell>
                 </TableRow>
               ))}
