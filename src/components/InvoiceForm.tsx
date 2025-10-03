@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
 import { showSuccess, showError } from '@/utils/toast';
-import { db, Invoice, InvoiceItem } from '@/lib/db';
+import { db, InvoiceItem } from '@/lib/db';
 
 interface InvoiceItemForm {
   description: string;

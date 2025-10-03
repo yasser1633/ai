@@ -31,6 +31,16 @@ interface Invoice {
   items: InvoiceItem[];
 }
 
+interface InvoiceWithoutItems {
+  id?: number;
+  customerId: number;
+  invoiceNumber: string;
+  date: Date;
+  totalAmount: number;
+  notes?: string;
+  createdAt: Date;
+}
+
 interface MyDB extends DBSchema {
   customers: {
     key: number;
@@ -39,7 +49,7 @@ interface MyDB extends DBSchema {
   };
   invoices: {
     key: number;
-    value: Invoice;
+    value: InvoiceWithoutItems;
     indexes: { 'by-customer': number; 'by-date': Date };
   };
   invoiceItems: {
@@ -117,7 +127,7 @@ class Database {
   }
 
   // Invoice methods
-  async addInvoice(invoice: Omit<Invoice, 'id' | 'createdAt' | 'items'>, items: Omit<InvoiceItem, 'id'>[]) {
+  async addInvoice(invoice: Omit<InvoiceWithoutItems, 'id' | 'createdAt'>, items: Omit<InvoiceItem, 'id'>[]) {
     if (!this.db) await this.init();
     
     const tx = this.db!.transaction(['invoices', 'invoiceItems'], 'readwrite');
@@ -141,20 +151,29 @@ class Database {
     if (!this.db) await this.init();
     const invoices = await this.db!.getAllFromIndex('invoices', 'by-customer', customerId);
     
+    const invoicesWithItems: Invoice[] = [];
     for (const invoice of invoices) {
-      invoice.items = await this.getInvoiceItems(invoice.id!);
+      const items = await this.getInvoiceItems(invoice.id!);
+      invoicesWithItems.push({
+        ...invoice,
+        items
+      });
     }
     
-    return invoices;
+    return invoicesWithItems;
   }
 
   async getInvoice(id: number) {
     if (!this.db) await this.init();
     const invoice = await this.db!.get('invoices', id);
     if (invoice) {
-      invoice.items = await this.getInvoiceItems(id);
+      const items = await this.getInvoiceItems(id);
+      return {
+        ...invoice,
+        items
+      } as Invoice;
     }
-    return invoice;
+    return null;
   }
 
   async getInvoiceItems(invoiceId: number) {
@@ -162,7 +181,7 @@ class Database {
     return this.db!.getAllFromIndex('invoiceItems', 'by-invoice', invoiceId);
   }
 
-  async updateInvoice(invoiceId: number, updates: Partial<Invoice>, items: InvoiceItem[]) {
+  async updateInvoice(invoiceId: number, updates: Partial<InvoiceWithoutItems>, items: Omit<InvoiceItem, 'id'>[]) {
     if (!this.db) await this.init();
     
     const tx = this.db!.transaction(['invoices', 'invoiceItems'], 'readwrite');
@@ -213,4 +232,4 @@ class Database {
 }
 
 export const db = new Database();
-export type { Customer, Invoice, InvoiceItem };
+export type { Customer, Invoice, InvoiceItem, InvoiceWithoutItems };
