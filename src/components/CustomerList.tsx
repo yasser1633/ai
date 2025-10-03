@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Search, UserPlus, Eye, FileText } from 'lucide-react';
+import { Search, UserPlus, Eye, FileText, ChevronDown, ChevronRight } from 'lucide-react';
 import { Customer } from '@/lib/db';
 import { db } from '@/lib/db';
 import { showError } from '@/utils/toast';
@@ -20,6 +20,7 @@ interface CustomerListProps {
 const CustomerList: React.FC<CustomerListProps> = ({ customers, onAddCustomer, onSearch }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [customerInvoices, setCustomerInvoices] = useState<Record<number, number>>({});
+  const [expandedCustomer, setExpandedCustomer] = useState<number | null>(null);
 
   useEffect(() => {
     const timeoutId = setTimeout(() => {
@@ -56,6 +57,10 @@ const CustomerList: React.FC<CustomerListProps> = ({ customers, onAddCustomer, o
       : `/customers/${customerId}/invoices/new`;
   };
 
+  const toggleCustomerDetails = (customerId: number) => {
+    setExpandedCustomer(expandedCustomer === customerId ? null : customerId);
+  };
+
   return (
     <Card className="w-full">
       <CardHeader>
@@ -87,45 +92,83 @@ const CustomerList: React.FC<CustomerListProps> = ({ customers, onAddCustomer, o
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead></TableHead>
                 <TableHead>الاسم</TableHead>
                 <TableHead>البريد الإلكتروني</TableHead>
                 <TableHead>رقم الهاتف</TableHead>
-                <TableHead>العنوان</TableHead>
-                <TableHead>تاريخ الإضافة</TableHead>
                 <TableHead>عدد الفواتير</TableHead>
                 <TableHead>الإجراءات</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {customers.map((customer) => (
-                <TableRow key={customer.id}>
-                  <TableCell className="font-medium">{customer.name}</TableCell>
-                  <TableCell>{customer.email}</TableCell>
-                  <TableCell>{customer.phone}</TableCell>
-                  <TableCell>{customer.address}</TableCell>
-                  <TableCell>
-                    {customer.createdAt.toLocaleDateString('ar-SA')}
-                  </TableCell>
-                  <TableCell>
-                    {customerInvoices[customer.id!] || 0}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex gap-2">
-                      <Link to={`/customers/${customer.id}`}>
-                        <Button variant="outline" size="sm">
-                          <Eye className="h-4 w-4 ml-2" />
-                          التفاصيل
-                        </Button>
-                      </Link>
-                      <Link to={getInvoiceLink(customer.id!)}>
-                        <Button variant="secondary" size="sm">
-                          <FileText className="h-4 w-4 ml-2" />
-                          {customerInvoices[customer.id!] > 0 ? 'الفواتير' : 'إضافة فاتورة'}
-                        </Button>
-                      </Link>
-                    </div>
-                  </TableCell>
-                </TableRow>
+                <React.Fragment key={customer.id}>
+                  <TableRow className="cursor-pointer hover:bg-gray-50" onClick={() => toggleCustomerDetails(customer.id!)}>
+                    <TableCell>
+                      {expandedCustomer === customer.id ? (
+                        <ChevronDown className="h-4 w-4" />
+                      ) : (
+                        <ChevronRight className="h-4 w-4" />
+                      )}
+                    </TableCell>
+                    <TableCell className="font-medium">{customer.name}</TableCell>
+                    <TableCell>{customer.email}</TableCell>
+                    <TableCell>{customer.phone}</TableCell>
+                    <TableCell>
+                      {customerInvoices[customer.id!] || 0}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex gap-2">
+                        <Link to={`/customers/${customer.id}`} onClick={(e) => e.stopPropagation()}>
+                          <Button variant="outline" size="sm">
+                            <Eye className="h-4 w-4 ml-2" />
+                            التفاصيل
+                          </Button>
+                        </Link>
+                        <Link to={getInvoiceLink(customer.id!)} onClick={(e) => e.stopPropagation()}>
+                          <Button variant="secondary" size="sm">
+                            <FileText className="h-4 w-4 ml-2" />
+                            {customerInvoices[customer.id!] > 0 ? 'الفواتير' : 'إضافة فاتورة'}
+                          </Button>
+                        </Link>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                  
+                  {expandedCustomer === customer.id && (
+                    <TableRow className="bg-gray-50">
+                      <TableCell colSpan={6}>
+                        <div className="p-4">
+                          <h4 className="font-semibold mb-2">معلومات العميل:</h4>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <p><strong>الاسم:</strong> {customer.name}</p>
+                              <p><strong>البريد الإلكتروني:</strong> {customer.email}</p>
+                            </div>
+                            <div>
+                              <p><strong>رقم الهاتف:</strong> {customer.phone}</p>
+                              <p><strong>العنوان:</strong> {customer.address}</p>
+                            </div>
+                          </div>
+                          <div className="flex gap-2 mt-4">
+                            <Link to={`/customers/${customer.id}`}>
+                              <Button variant="outline" size="sm">
+                                <Eye className="h-4 w-4 ml-2" />
+                                عرض التفاصيل الكاملة
+                              </Button>
+                            </Link>
+                            <Link to={getInvoiceLink(customer.id!)}>
+                              <Button variant="secondary" size="sm">
+                                <FileText className="h-4 w-4 ml-2" />
+                                {customerInvoices[customer.id!] > 0 ? 'إدارة الفواتير' : 'إضافة فاتورة جديدة'}
+                              </Button>
+                            </Link>
+                          </div>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </React.Fragment>
               ))}
             </TableBody>
           </Table>
