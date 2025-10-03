@@ -5,7 +5,7 @@ import { useParams, Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowLeft, FileText, Plus } from 'lucide-react';
+import { ArrowLeft, FileText, Plus, Edit } from 'lucide-react';
 import { db, Customer, Invoice } from '@/lib/db';
 import { showError } from '@/utils/toast';
 
@@ -127,12 +127,20 @@ const CustomerDetailPage: React.FC = () => {
                           {invoice.totalAmount.toLocaleString('ar-SA')} ر.س
                         </TableCell>
                         <TableCell>
-                          <Link to={`/customers/${customerId}/invoices/${invoice.id}`}>
-                            <Button variant="outline" size="sm">
-                              <FileText className="h-4 w-4 ml-2" />
-                              عرض التفاصيل
-                            </Button>
-                          </Link>
+                          <div className="flex gap-2">
+                            <Link to={`/customers/${customerId}/invoices/${invoice.id}`}>
+                              <Button variant="outline" size="sm">
+                                <FileText className="h-4 w-4 ml-2" />
+                                عرض التفاصيل
+                              </Button>
+                            </Link>
+                            <Link to={`/customers/${customerId}/invoices/${invoice.id}/edit`}>
+                              <Button variant="secondary" size="sm">
+                                <Edit className="h-4 w-4 ml-2" />
+                                تعديل
+                              </Button>
+                            </Link>
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
