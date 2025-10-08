@@ -9,6 +9,8 @@ import CustomerDetailPage from "./pages/CustomerDetailPage";
 import InvoiceForm from "./components/InvoiceForm";
 import InvoiceDetailPage from "./pages/InvoiceDetailPage";
 import NotFound from "./pages/NotFound";
+import PWAInstallPrompt from "./components/PWAInstallPrompt";
+import OfflineIndicator from "./components/OfflineIndicator";
 
 const queryClient = new QueryClient();
 
@@ -29,6 +31,8 @@ const App = () => (
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
+      <PWAInstallPrompt />
+      <OfflineIndicator />
     </TooltipProvider>
   </QueryClientProvider>
 );

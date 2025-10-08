@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import CustomerList from '@/components/CustomerList';
 import CustomerForm from '@/components/CustomerForm';
+import PWAHeader from '@/components/PWAHeader';
 import { db } from '@/lib/db';
 import { Customer } from '@/lib/db';
 
@@ -70,6 +71,7 @@ const CustomersPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="container mx-auto px-4">
+        <PWAHeader />
         <CustomerList
           customers={customers}
           onAddCustomer={() => setShowForm(true)}
