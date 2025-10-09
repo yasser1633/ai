@@ -10,6 +10,17 @@ const PWAHeader: React.FC = () => {
 
   if (isStandalone) return null;
 
+  const handleInstallClick = () => {
+    // Dispatch a custom event to trigger the install prompt
+    const event = new CustomEvent('triggerInstallPrompt');
+    window.dispatchEvent(event);
+    
+    // Fallback message for manual installation
+    setTimeout(() => {
+      alert('لتثبيت التطبيق، استخدم زر "Add to Home Screen" في قائمة المتصفح أو شاركة');
+    }, 100);
+  };
+
   return (
     <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-4 mb-6 rounded-lg shadow-lg">
       <div className="flex items-center justify-between">
@@ -26,10 +37,7 @@ const PWAHeader: React.FC = () => {
           variant="secondary"
           size="sm"
           className="bg-white text-blue-600 hover:bg-blue-50"
-          onClick={() => {
-            // This will trigger the beforeinstallprompt event
-            window.dispatchEvent(new Event('beforeinstallprompt'));
-          }}
+          onClick={handleInstallClick}
         >
           <Download className="h-4 w-4 ml-2" />
           تثبيت التطبيق
