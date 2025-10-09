@@ -112,7 +112,8 @@ const InvoiceForm: React.FC = () => {
         description: item.description,
         quantity: item.quantity,
         price: item.price,
-        total: item.total
+        total: item.total,
+        invoiceId: 0 // This will be set by the database
       }));
 
       if (isEditing) {
