@@ -108,7 +108,7 @@ const InvoiceForm: React.FC = () => {
         notes: notes.trim() || undefined
       };
 
-      const invoiceItems = items.map(item => ({
+      const invoiceItems: Omit<InvoiceItem, 'id'>[] = items.map(item => ({
         description: item.description,
         quantity: item.quantity,
         price: item.price,
