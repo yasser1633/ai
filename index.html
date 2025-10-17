@@ -240,30 +240,13 @@
       });
     }
     
-    // فتح التطبيق في نافذة جديدة
+    // فتح التطبيق في نفس النافذة
     document.getElementById('launchApp').addEventListener('click', function() {
       const statusMessage = document.getElementById('statusMessage');
       
       try {
-        // فتح التطبيق في نافذة جديدة
-        const appWindow = window.open('/src/main.tsx', '_blank', 'width=1200,height=800');
-        
-        if (appWindow) {
-          // إظهار رسالة نجاح
-          statusMessage.textContent = 'جاري تشغيل التطبيق...';
-          statusMessage.className = 'status success';
-          statusMessage.style.display = 'block';
-          
-          // إخفاء الرسالة بعد 3 ثوانٍ
-          setTimeout(() => {
-            statusMessage.style.display = 'none';
-          }, 3000);
-        } else {
-          // في حالة منع النوافذ المنبثقة
-          statusMessage.textContent = 'يرجى السماح بالنوافذ المنبثقة لتشغيل التطبيق';
-          statusMessage.className = 'status error';
-          statusMessage.style.display = 'block';
-        }
+        // إعادة توجيه إلى التطبيق (الصفحة الرئيسية)
+        window.location.href = '/src/main.tsx';
       } catch (error) {
         statusMessage.textContent = 'حدث خطأ أثناء تشغيل التطبيق: ' + error.message;
         statusMessage.className = 'status error';
@@ -274,7 +257,6 @@
     // عند إغلاق النافذة، نتأكد من حفظ البيانات
     window.addEventListener('beforeunload', function(e) {
       // هذه العملية تتم تلقائياً في التطبيق لأننا نستخدم IndexedDB
-      // لكن يمكننا إضافة رسالة تأكيد إذا لزم الأمر
       console.log('جاري حفظ البيانات...');
     });
   </script>
